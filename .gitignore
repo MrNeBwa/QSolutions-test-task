@@ -74,3 +74,9 @@ Thumbs.db
 
 # Local tooling state
 .swarm/
+
+# Magento cart agent outputs
+checkout_screenshots/
+magento_cart_results.json
+*cart_results*.json
+results.json
