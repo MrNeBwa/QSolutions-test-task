@@ -124,6 +124,30 @@ python apply_zoom.py --video "video/Acme Corp.webm" --ffmpeg /path/to/ffmpeg
 | `nutrimmun GmbH` | `https://nutrimmun.de/impressum/` | `4944 → 668` | `~1236 → ~167` (**-86.5%**) | `0 (OK)` |
 | `Barolo & Champagne GbR` | `https://www.baroloandchampagne.com/impressum` | `8937 → 762` | `~2234 → ~190` (**-91.5%**) | `0 (OK)` |
 
+## AI-агент корзины Magento (`magento_cart_agent.py`)
+
+Скрипт запускает Chromium через Playwright (`launch_persistent_context` с `--remote-debugging-port` и `--remote-allow-origins=*`), подключает к тому же браузеру `browser-use==1.0.6` по CDP (`keep_alive=True`) и для каждого URL из текстового файла (пример — [`urls.txt`](urls.txt), голые домены нормализуются в `https://`):
+- определяет Cloudflare-блокировку и платформу магазина (Magento / Shopify / WooCommerce / Shopware / JTL и др.),
+- закрывает cookie/consent-баннеры, добавляет товар в корзину и проверяет `localStorage['mage-cache-storage']` через кастомный tool `verify_magento_cart`,
+- доходит до формы адреса доставки в checkout (не заполняя её), независимо перепроверяет корзину и маркеры по CDP, сохраняет скриншот в `checkout_screenshots/<NN>_<domain>.png` и пишет итоговый JSON (`magento_cart_results.json`).
+
+1. Установите зависимости (Python 3.11+):
+   ```bash
+   pip install -r requirements.txt
+   playwright install chromium   # либо используйте системный Chrome/Edge через --channel chrome|msedge
+   ```
+2. Укажите `DEEPSEEK_API_KEY` в `.env` (см. `.env.example`, файл `.env` в `.gitignore`).
+3. Запустите:
+   ```bash
+   python magento_cart_agent.py --urls urls.txt
+   # с установленным Chrome, headless и остановкой после первого успеха:
+   python magento_cart_agent.py --urls urls.txt --channel chrome --headless --stop-on-success
+   # с прокси и cookies:
+   python magento_cart_agent.py --urls urls.txt --proxy http://user:pass@host:8080 --cookies cookies.json
+   ```
+
+Основные флаги (также читаются из `MAGENTO_*` в env / `.env`): `--urls`, `--llm` (`auto|deepseek|openai|anthropic|google`), `--model`, `--api-key`, `--cdp-port`, `--profile-dir`, `--channel`, `--executable-path`, `--headless`, `--proxy`, `--user-agent`, `--cookies`, `--stealth-js`, `--max-steps`, `--timeout`, `--stop-on-success`, `--screenshot-dir`, `--output`, `--env-file`.
+
 ## Тесты
 
 ```bash
