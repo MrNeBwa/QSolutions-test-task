@@ -80,3 +80,7 @@ checkout_screenshots/
 magento_cart_results.json
 *cart_results*.json
 results.json
+
+# QWFV Chrome extension & persistent browser profile (Task 5)
+.chrome-profile/
+extensions/

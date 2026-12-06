@@ -148,6 +148,27 @@ python apply_zoom.py --video "video/Acme Corp.webm" --ffmpeg /path/to/ffmpeg
 
 Основные флаги (также читаются из `MAGENTO_*` в env / `.env`): `--urls`, `--llm` (`auto|deepseek|openai|anthropic|google`), `--model`, `--api-key`, `--cdp-port`, `--profile-dir`, `--channel`, `--executable-path`, `--headless`, `--proxy`, `--user-agent`, `--cookies`, `--stealth-js`, `--max-steps`, `--timeout`, `--stop-on-success`, `--screenshot-dir`, `--output`, `--env-file`.
 
+## Запись ввода адреса с расширением QWFV (`capture_address_video.py`, `address_entry.py`)
+
+Скрипт выбирает из PostgreSQL компании из `companies`, у которых ещё нет видео в `videos`, при необходимости дозаполняет адрес (`postcode`, `city`, `street`, `house_no`) через Impressum-извлечение (`impressum.py` / `enrich_companies.py`), открывает магазин в headed bundled Chromium с постоянным профилем (`launch_persistent_context`) и расширением QWFV, добавляет товар, доходит до формы адреса в checkout и записывает ввод адреса через `page.screencast` с подсветкой курсора и кликов, затем загружает видео на `POST /upload` и обновляет БД.
+
+1. Установите зависимости (Playwright ≥ 1.59) и распакуйте расширение QWFV:
+   ```bash
+   pip install -r requirements.txt
+   playwright install chromium
+   mkdir -p extensions/qwfv-integration-chrome-extension-1.0.0
+   curl -sSL -o /tmp/qwfv-ext.zip https://download.qaddress.com/test/qwfv-integration-chrome-extension-1.0.0.zip
+   unzip -o /tmp/qwfv-ext.zip -d extensions/qwfv-integration-chrome-extension-1.0.0
+   ```
+2. Запустите стек (`docker compose up -d`), задайте `DB_*` и `DEEPSEEK_API_KEY` в `.env` и выполните:
+   ```bash
+   python capture_address_video.py --company "nutrimmun GmbH"
+   # или пакетно с постоянным профилем:
+   python capture_address_video.py --extension-dir ./extensions/qwfv-integration-chrome-extension-1.0.0 --profile-dir ./.chrome-profile --limit 5
+   ```
+
+Основные флаги (`QWFV_*` / `DB_*`): `--company`, `--limit`, `--extension-dir`, `--profile-dir`, `--clean-profile`, `--server`, `--video-dir`, `--width`, `--height`, `--stop-on-first`, `--env-file`, `--output`, `--stub`. Пример результата прогона сохранён в [`address_video_results.json`](address_video_results.json).
+
 ## Тесты
 
 ```bash

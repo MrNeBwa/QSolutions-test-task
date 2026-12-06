@@ -1,0 +1,15 @@
+[
+  {
+    "company_name": "nutrimmun GmbH",
+    "web": "nutrimmun.de",
+    "status": "ok",
+    "video_path": "video/nutrimmun GmbH_address.webm",
+    "video_url": "http://127.0.0.1:8000/media/nutrimmun_GmbH.webm",
+    "address_source": "DB",
+    "country": "Deutschland",
+    "city_autofilled": true,
+    "street_suggested": true,
+    "error": null,
+    "checkout_url": "https://nutrimmun.de/checkout/#shipping"
+  }
+]
